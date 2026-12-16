@@ -2,7 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
-Replay Studio starts at 0.x while in beta; 1.0.0 will be the first finished release. It follows the original DoW4 Replay Studio (Node) by its author, listed at the end as "Node 1.0" and "Node 2.0". That code is kept in `legacy/`.
+This repository starts at 0.x while in beta; 1.0.0 will be the first finished release. It follows the original DoW4 Replay Studio (Node) by its author, listed at the end as "Node 1.0" and "Node 2.0". That code is kept in `legacy/`.
+
+## [0.0.0-test.1] - 2026-12-16
+
+Test of the release chain. Withdrawn right after.
 
 ## [Unreleased] - 0.3.0 (beta)
 
@@ -20,7 +24,7 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - `get_knowledge` returns only the notes for the match's factions instead of the whole base (#12).
 - `replay-studio parse <Player.log>` prints the matches as JSON.
 - Web UI in React, built into the binary so the all-in-one app and the Docker server serve the same one: match list, match page with fight timeline and saved reviews. Its API types are generated from the Rust types, and CI fails if they drift (#19).
-- Media pipeline on the server: once a recording is uploaded, it is remuxed to MP4 (Cut), then re-encoded to H.264 at 1080p at most (Compressed). Each step checks its output with ffprobe before it deletes its input. Without FFmpeg the recording stays raw and playable, and the match says why (#5).
+- Media pipeline on the server: once a recording is uploaded, it is remuxed to MP4 (Cut), then re-encoded to AV1 (SVT-AV1, preset 8, CRF 35) at 30 fps and 1080p at most, with Opus audio (Compressed). A recording that is already AV1 at 30 fps and 12 Mbit/s at most is only remuxed, never re-encoded. The match lists the codec, frame rate, bit rate, width and height of each recording. Each step checks its output with ffprobe before it deletes its input. Without FFmpeg the recording stays raw and playable, and the match says why (#5).
 - `GET /api/v1/media/{sha256}/content` streams a recording with HTTP Range support. It also takes the token as `?token=`, so a `<video>` tag can play it (#5).
 - The match answer lists its recordings with their state, size, duration and `match_start_offset_s` (#5).
 - The Docker image ships a static FFmpeg (#5).
@@ -29,9 +33,12 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - `replay-studio run` serves on `127.0.0.1:17420` and runs the agent in the same process: the one command for a single player.
 - `replay-studio send <Player.log> --server <url>` uploads one log by hand.
 - The agent logs to the terminal and to a daily file, the last 7 kept.
+- `run` and `agent` update themselves from the releases of the public `LordD9/replay-studio-releases`, with no token, at start-up and every 6 hours, only while the game is closed and no log waits for upload, then restart. `replay-studio update` does it now. They refuse an older version and any archive whose zipsign signature does not match the key built into the binary. Off with `--no-auto-update` or `REPLAY_STUDIO_AUTO_UPDATE=0`, other source with `REPLAY_STUDIO_UPDATE_REPO`.
+- Release workflow on a `v*` tag: signed archives for Windows, Linux and macOS with their SHA-256 and the CHANGELOG section, published on the public `LordD9/replay-studio-releases` with the public Docker image `ghcr.io/lordd9/replay-studio`. No personal token: a deploy key pushes to that repository, which publishes with its own workflow token (see docs/release.md). CI lints the workflows with actionlint.
 
 ### Changed
 
+- The server's data folder has one folder per game, `games/<game id>/`, with its raw logs and media. A folder from an earlier build is moved into it at the first start.
 - `Player.log` parser, fight detection and KPIs ported from `telemetry.mjs` with the same thresholds, now covered by tests (#1 tracks validation on real logs, #2 the threshold tuning).
 - Coaching format: one variant per drawing (`arrow`, `circle`, `rect`, `label`) with a frame position, checked against the match duration and the frame bounds before saving. Replaces the optional fields of `present_coaching` (#13).
 - The `radius` of a circle drawing is in percent of the frame width.
@@ -39,6 +46,7 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - MCP over HTTP with a token instead of a local stdio process, so an agent on another machine can coach (#10).
 - Recording backend: NVIDIA App overlay through its MCP server, as in 2.0, behind an interface that will also take OBS (#16).
 - Knowledge base files renamed by topic and compiled into the binary; a test keeps the files and the registry in sync (#12).
+- `compose.yaml` pulls `ghcr.io/lordd9/replay-studio:latest` and opts in to Watchtower. `compose.build.yaml` builds from the checkout instead.
 
 ### Not ported yet
 
@@ -49,6 +57,10 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - Installers and desktop shortcuts.
 
 ### Fixed
+
+- The Docker image did not start (`GLIBC_2.38 not found`): the builder now matches the Debian 12 runtime, and CI starts the image and calls `/healthz`.
+
+- Tier 2 and tier 3 timings were never found: real logs name buildings with a variant suffix (`bdg_spm_production3_s1`). The parser is now tested on a real Patch 1 match (#1).
 
 - Docker image build after adding a crate (#15).
 
