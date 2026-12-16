@@ -1,0 +1,82 @@
+# Changelog
+
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
+
+Replay Studio starts at 0.x while in beta; 1.0.0 will be the first finished release. It follows the original DoW4 Replay Studio (Node) by its author, listed at the end as "Node 1.0" and "Node 2.0". That code is kept in `legacy/`.
+
+## [Unreleased] - 0.3.0 (beta)
+
+Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server for home servers.
+
+### Added
+
+- Split setup: an agent on the gaming PC uploads to a server in Docker, which stores the matches and serves the MCP tools. The all-in-one setup stays (#10, #14).
+- Server API and Docker image, bearer token, refuses to listen on the network without a token (#10).
+- The server keeps every raw log and re-parses them all after a parser fix, so old matches benefit from it (#3).
+- Resumable recording upload with a SHA-256 check (#11).
+- Upload queue on the gaming PC: waits for the game to close, pauses when it starts again, survives restarts, deletes the local copy once the server has it (#14).
+- Coaching history: every review of a match is kept (#13).
+- The agent starts and stops NVIDIA App recordings and picks the finished video from the gallery folder. It finds NVIDIA App on a fallback port through its discovery file.
+- `get_knowledge` returns only the notes for the match's factions instead of the whole base (#12).
+- `replay-studio parse <Player.log>` prints the matches as JSON.
+- Web UI in React, built into the binary so the all-in-one app and the Docker server serve the same one: match list, match page with fight timeline and saved reviews. Its API types are generated from the Rust types, and CI fails if they drift (#19).
+- Media pipeline on the server: once a recording is uploaded, it is remuxed to MP4 (Cut), then re-encoded to H.264 at 1080p at most (Compressed). Each step checks its output with ffprobe before it deletes its input. Without FFmpeg the recording stays raw and playable, and the match says why (#5).
+- `GET /api/v1/media/{sha256}/content` streams a recording with HTTP Range support. It also takes the token as `?token=`, so a `<video>` tag can play it (#5).
+- The match answer lists its recordings with their state, size, duration and `match_start_offset_s` (#5).
+- The Docker image ships a static FFmpeg (#5).
+- Video player on the match page. It plays the most processed recording and says when processing is still running or stopped. The timeline shows the playhead and the coaching chapters, and a click on a fight or a chapter seeks to it. The drawings of a chapter show over the video while it plays. Keys: space, left and right arrows, N and P.
+- `replay-studio agent --server <url>` watches `Player.log`, records each PvP match with NVIDIA App, uploads the log when the match ends and the video once the game is closed. A recorder failure never blocks the log. A log overwritten by a game restart is detected.
+- `replay-studio run` serves on `127.0.0.1:17420` and runs the agent in the same process: the one command for a single player.
+- `replay-studio send <Player.log> --server <url>` uploads one log by hand.
+- The agent logs to the terminal and to a daily file, the last 7 kept.
+
+### Changed
+
+- `Player.log` parser, fight detection and KPIs ported from `telemetry.mjs` with the same thresholds, now covered by tests (#1 tracks validation on real logs, #2 the threshold tuning).
+- Coaching format: one variant per drawing (`arrow`, `circle`, `rect`, `label`) with a frame position, checked against the match duration and the frame bounds before saving. Replaces the optional fields of `present_coaching` (#13).
+- The `radius` of a circle drawing is in percent of the frame width.
+- Diagrams are shown as images, so an SVG from an agent can never run a script (#13).
+- MCP over HTTP with a token instead of a local stdio process, so an agent on another machine can coach (#10).
+- Recording backend: NVIDIA App overlay through its MCP server, as in 2.0, behind an interface that will also take OBS (#16).
+- Knowledge base files renamed by topic and compiled into the binary; a test keeps the files and the registry in sync (#12).
+
+### Not ported yet
+
+- Video player with drawings over the video.
+- Log watcher and automatic PvP recording on the gaming PC.
+- Frame and clip extraction with FFmpeg, victory and defeat detection by OCR.
+- One-click "Pack Gemini / ChatGPT" export and AI answer import.
+- Installers and desktop shortcuts.
+
+### Fixed
+
+- Docker image build after adding a crate (#15).
+
+### Docs
+
+- Media lifecycle: cut, compress and thin after the match, retention and per-game quotas as settings (#4, #6, #7, #8).
+- README for players and self-hosters, API reference, this changelog (#17).
+
+## Node 2.0 - 2026-12-15
+
+Original Node version. Windows, Linux (Proton) and macOS.
+
+### Added
+
+- Match history in the style of League of Legends, from the official JSON telemetry of `Player.log`.
+- Automatic fight detection, HUD boards and a video player with annotated chapters.
+- Local MCP server for Claude Desktop, Cursor, Windsurf, Goose and Gemini CLI, and a side panel for Antigravity. Tools include `present_coaching`, `list_replays`, `analyze_replay_local` and `extract_frame_or_clip`.
+- "Pack Gemini / ChatGPT": one click exports HUD boards, the clips of the three biggest fights and a full prompt, then imports the AI answer as chapters, arrows and a tactical diagram.
+- Windows auto-record of PvP matches through the NVIDIA overlay, and archiving of each match's `Player.log` block before the game overwrites it.
+- Victory and defeat detection by OCR on Windows.
+- One-click installers for Windows and Linux/macOS, with a desktop shortcut.
+
+### Changed
+
+- Knowledge base rebuilt for Patch 1 (build `27288060`) in 8 modules: patches, core mechanics, replay rubric, Necron playbook, Space Marines, Orks, Adeptus Mechanicus, sources and audit. Fixes 14 errors of the first base, including the missing Patch 1 and the 2v2/3v3 economy.
+
+## Node 1.0 - 2026-12-10
+
+First version, with a knowledge base frozen on hotfix 1.0.5/1.0.6.
+
+[Unreleased]: https://github.com/LordD9/replay-studio/compare/e2d461d...HEAD
