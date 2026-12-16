@@ -64,6 +64,12 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits
 
-Built on DoW4 Replay Studio v2.0 by its original author, whose parser, fight detection and coaching notes this project ports.
+Built on DoW4 Replay Studio v2.0 by saussette, whose parser, fight detection and coaching notes this project ports.
 
-License to be decided.
+Source code: https://github.com/LordD9/replay-studio
+
+## License
+
+[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free for any noncommercial use. Commercial use needs a written agreement with the authors.
+
+Required Notice: Copyright 2026 Taurine (LordD9) and saussette
