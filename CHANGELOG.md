@@ -4,6 +4,41 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 This repository starts at 0.x while in beta; 1.0.0 will be the first finished release. It follows the original DoW4 Replay Studio (Node) by its author, listed at the end as "Node 1.0" and "Node 2.0". That code is kept in `legacy/`.
 
+## [Unreleased]
+
+## [0.3.1] - 2026-12-17
+
+### Added
+
+- Accounts on the server: the web UI logs in with a username and password, machines use one device token each (`rs_...`), created and revoked through the API. Sessions last 30 days while used. Failed logins are limited to 5 per username and per IP in 15 minutes. See [docs/api.md](docs/api.md#accounts-and-devices).
+- `replay-studio reset-password --data-dir <dir> <username>` prints a new password, for example through `docker compose exec`.
+- The Windows app can pair with a home server from a username, a password and a device name (`/desktop/pair`), and keeps the device token in Windows Credential Manager. The wizard and the settings ask for them and press *Connect*; the token field moved under *Advanced*.
+- Web UI screens for accounts: first-run setup of the admin with the server token and a password strength hint, login that says how long to wait after too many attempts and sends back to the page asked for, change password, and a device list to add a token (shown once, with a copy button) or revoke one. The header has an account menu with these pages, the language and log out.
+- The UI speaks English and French. It follows the browser or OS language on first launch; the header and the desktop settings switch it.
+- Match page: a scoreboard with both teams face to face, and the coaching in a side panel next to the video from 1200 px wide.
+- Match list: a strip with wins and losses, win rate, average duration and most played faction.
+- Every view has a loading skeleton, an empty state and an error state.
+- The server keeps the player's UI language (`GET`/`PUT /api/v1/preferences`), and coaching agents get it from `get_knowledge` so they write their review in it.
+- Match list: sort by date, duration or fights, filter by result. Both stay in the link.
+- Match page: a match with no review gives a request to copy for the coaching agent. A video that cannot play says so, with *Try again*. Keyboard shortcuts sit in a disclosure under the video.
+- The login page says when the session ended, and keeps the password reset command, with its Docker form, behind *Need help?*.
+- UI tests render every page in English and French and check one primary button, no serious or critical axe violation, and French typography on the rendered text.
+- Releases ship the Windows app: the installer `replay-studio-setup-<version>-x64.exe` with a detached ed25519 signature, and `replay-studio-desktop-<version>-x86_64-pc-windows-msvc.zip` that the installed app updates itself from, without admin rights.
+
+### Changed
+
+- The web UI no longer asks for a token nor keeps one in the browser: it logs in, and videos play with the session cookie, without `?token=` in their URL.
+- `REPLAY_STUDIO_TOKEN` is now a bootstrap token: it guards `/api` and `/mcp` until the admin account is created with it, then opens nothing. Upgrading an existing server: create the admin once with the old token (`POST /api/v1/auth/setup`), then give each agent and MCP client a device token with `--token`.
+- The server starts on a network address once an account exists, even without `REPLAY_STUDIO_TOKEN`.
+- `serve` logs to stderr through `tracing`.
+- New look: dark esports dashboard with a pink and violet accent, faction colours and icons, monospace figures for timers and dates. Fonts are bundled, nothing is fetched from the internet.
+- Diagrams of a coaching review are drawn on a dark grid; `save_coaching` asks for a transparent background.
+- Licensed under PolyForm Noncommercial 1.0.0: free for noncommercial use, commercial use needs an agreement.
+- The original Node version (`legacy/`) is removed; it stays in the git history.
+- CI checks pull requests and `main` on Linux and Windows. macOS is only built for numbered releases.
+- UX pass over every screen, listed in [docs/design/ux-audit.md](docs/design/ux-audit.md): a coloured card stripe marks a status only, disabled buttons look disabled, empty and error states have a button, the timeline labels its rows and keeps colour for chapters, teams mirror each other, a revoked device carries a badge, and the Windows app shows a connected PC as connected.
+- The updater installs the latest full release only. Before, a pre-release newer than it could be installed in its place.
+
 ## [0.3.0] - 2026-12-16
 
 Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server for home servers.
@@ -88,5 +123,6 @@ Original Node version. Windows, Linux (Proton) and macOS.
 
 First version, with a knowledge base frozen on hotfix 1.0.5/1.0.6.
 
-[Unreleased]: https://github.com/LordD9/replay-studio/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/LordD9/replay-studio/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/LordD9/replay-studio/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/LordD9/replay-studio/compare/e2d461d...v0.3.0
