@@ -4,6 +4,33 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 This repository starts at 0.x while in beta; 1.0.0 will be the first finished release. It follows the original DoW4 Replay Studio (Node) by its author, listed at the end as "Node 1.0" and "Node 2.0". That code is kept in `legacy/`.
 
+## [0.0.0-test.2] - 2026-12-17
+
+### Added
+
+- Accounts on the server: the web UI logs in with a username and password, machines use one device token each (`rs_...`), created and revoked through the API. Sessions last 30 days while used. Failed logins are limited to 5 per username and per IP in 15 minutes. See [docs/api.md](docs/api.md#accounts-and-devices).
+- `replay-studio reset-password --data-dir <dir> <username>` prints a new password, for example through `docker compose exec`.
+- The Windows app can pair with a home server from a username, a password and a device name (`/desktop/pair`), and keeps the device token in Windows Credential Manager. The wizard and the settings ask for them and press *Connect*; the token field moved under *Advanced*.
+- Web UI screens for accounts: first-run setup of the admin with the server token and a password strength hint, login that says how long to wait after too many attempts and sends back to the page asked for, change password, and a device list to add a token (shown once, with a copy button) or revoke one. The header has an account menu with these pages, the language and log out.
+- The UI speaks English and French. It follows the browser or OS language on first launch; the header and the desktop settings switch it.
+- Match page: a scoreboard with both teams face to face, and the coaching in a side panel next to the video from 1200 px wide.
+- Match list: a strip with wins and losses, win rate, average duration and most played faction.
+- Every view has a loading skeleton, an empty state and an error state.
+- Releases ship the Windows app: the installer `replay-studio-setup-<version>-x64.exe` with a detached ed25519 signature, and `replay-studio-desktop-<version>-x86_64-pc-windows-msvc.zip` that the installed app updates itself from, without admin rights.
+
+### Changed
+
+- The web UI no longer asks for a token nor keeps one in the browser: it logs in, and videos play with the session cookie, without `?token=` in their URL.
+- `REPLAY_STUDIO_TOKEN` is now a bootstrap token: it guards `/api` and `/mcp` until the admin account is created with it, then opens nothing. Upgrading an existing server: create the admin once with the old token (`POST /api/v1/auth/setup`), then give each agent and MCP client a device token with `--token`.
+- The server starts on a network address once an account exists, even without `REPLAY_STUDIO_TOKEN`.
+- `serve` logs to stderr through `tracing`.
+- New look: dark esports dashboard with a pink and violet accent, faction colours and icons, monospace figures for timers and dates. Fonts are bundled, nothing is fetched from the internet.
+- Diagrams of a coaching review are drawn on a dark grid; `save_coaching` asks for a transparent background.
+- Licensed under PolyForm Noncommercial 1.0.0: free for noncommercial use, commercial use needs an agreement.
+- The original Node version (`legacy/`) is removed; it stays in the git history.
+- CI checks pull requests and `main` on Linux and Windows. macOS is only built for numbered releases.
+- The updater installs the latest full release only. Before, a pre-release newer than it could be installed in its place.
+
 ## [0.3.0] - 2026-12-16
 
 Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server for home servers.
@@ -28,6 +55,7 @@ Rewrite in Rust as one binary for Windows, Linux and macOS, with a Docker server
 - `replay-studio agent --server <url>` watches `Player.log`, records each PvP match with NVIDIA App, uploads the log when the match ends and the video once the game is closed. A recorder failure never blocks the log. A log overwritten by a game restart is detected.
 - `replay-studio run` serves on `127.0.0.1:17420` and runs the agent in the same process: the one command for a single player.
 - `replay-studio send <Player.log> --server <url>` uploads one log by hand.
+- Windows app (`replay-studio-desktop`, Tauri 2) for gaming PCs, in all-in-one or home server mode. A first-run wizard asks where the matches live and tests the server connection, checks NVIDIA App, finds the game log and turns on launch at login. The window shows the same UI, its API calls go through the app, which adds the token, so the token stays in Windows Credential Manager and out of the page. The app lives in the tray with the agent's state and a pause for recording. It installs per user without admin rights. CI builds the installer, releases do not ship it yet.
 - The agent logs to the terminal and to a daily file, the last 7 kept.
 - `run` and `agent` update themselves from the releases of the public `LordD9/replay-studio-releases`, with no token, at start-up and every 6 hours, only while the game is closed and no log waits for upload, then restart. `replay-studio update` does it now. They refuse an older version and any archive whose zipsign signature does not match the key built into the binary. Off with `--no-auto-update` or `REPLAY_STUDIO_AUTO_UPDATE=0`, other source with `REPLAY_STUDIO_UPDATE_REPO`.
 - Release workflow on a `v*` tag: signed archives for Windows, Linux and macOS with their SHA-256 and the CHANGELOG section, published on the public `LordD9/replay-studio-releases` with the public Docker image `ghcr.io/lordd9/replay-studio`. No personal token: a deploy key pushes to that repository, which publishes with its own workflow token (see docs/release.md). CI lints the workflows with actionlint.
@@ -87,4 +115,5 @@ Original Node version. Windows, Linux (Proton) and macOS.
 
 First version, with a knowledge base frozen on hotfix 1.0.5/1.0.6.
 
-[Unreleased]: https://github.com/LordD9/replay-studio/compare/e2d461d...HEAD
+[Unreleased]: https://github.com/LordD9/replay-studio/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/LordD9/replay-studio/compare/e2d461d...v0.3.0
