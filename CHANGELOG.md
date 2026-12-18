@@ -6,6 +6,36 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-18
+
+### Added
+
+- Retention: after 7 days a recording is thinned to its medium and high fights and its pins, after 90 days to its pins only, and dropped when nothing is left. Each removed fight keeps one frame. The delays, the fights kept and a disk quota per game are user settings. See [docs/media.md](docs/media.md#retention).
+- Pins: the match page pins the whole match from its header, or the fight under the playhead from the timeline. Pinned spans are never thinned nor deleted. `POST` and `DELETE /api/v1/matches/{game}/{id}/pins`.
+- A *Storage* page per game, in the browser and the Windows app: usage, quota, the retention settings and what the next pass will free (`GET /api/v1/storage`, `PUT /api/v1/storage/{game}`).
+- A *Media* page on the server, with three tabs. *Receptions*: each upload in progress and those of the last 7 days, with the device that sends it, bytes received, rate, last chunk, and a stalled flag after 2 minutes without a chunk. *Processing*: the step the media worker runs with FFmpeg's progress, the steps waiting, the failed ones, and whether it waits for the game in all-in-one mode. *Storage*: the settings above, moved here; `/storage` leads to it. `GET /api/v1/media/receptions`, `GET /api/v1/media/processing`.
+- Windows app: an *Uploads* page lists every queued recording with its match, file, size, state, bytes sent, rate and time left. It pauses and resumes all uploads, retries a failed one at once, and removes one after asking. The video file stays on the PC. The tray menu and tooltip say what uploads, as in "Envoi 2/2 — 12,2 / 13,3 Go — 4 min", in the window's language, and name what failed with a link to where it shows. Not run on Windows.
+- Over a game's quota, the worker thins then removes its oldest unpinned recordings first. It never deletes a pinned span nor a match log.
+- In all-in-one mode the media worker waits while the game runs.
+- Attach a video to a match after the fact. In the Windows app, a match without video has *Attach a video*: the picked MP4 goes through the same queue as a recording and uploads once the game is closed. A match with a video has *Replace the video*. `POST /api/v1/matches/{game}/{id}/media` refuses a second video unless the request replaces it.
+- When NVIDIA App's recording is not found after 2 minutes, the agent looks for an MP4 covering the match in the Videos folder and the folder NVIDIA App is set to, with their subfolders. The match page offers it, and uploads it only if the user attaches it. The settings warn under the gallery folder and name the folder searched.
+
+### Changed
+
+- The DoW4 coaching knowledge covers Patch 2 (build 27447005): Walkers buff and the Orks rebalance. Thanks saussette.
+- A recording's `match_start_offset_s` now comes from the file: its last write is its end, its MP4 header gives its length, and the log gives the match start. It was always 0.
+
+### Fixed
+
+- One recording per match. A PvP match that logs no result (left, rematch, crash) now ends when the next PvP match appears in the log: the agent stops its recording, queues it, and records the next match. Before, one recording could run across several matches and was filed under the first one only. A result for a match the agent never started is logged as a warning with both match ids.
+- The agent finds NVIDIA App recordings in nested folders. It searches the gallery and its subfolders three levels down, so a gallery set to `Videos` finds `Videos\NVIDIA\DawnOfWar4\`. The search for a lost recording goes as deep.
+- One video for several matches. *Attach a video* accepts the same file for each match it covers, each with its own offset. The file uploads once, and the server cuts each match out of it, 30 s before its start to 30 s after its end. Before, the second match silently got nothing.
+- Windows app: with `REPLAY_STUDIO_TOKEN` set on the PC, *Connect* created a device token the app never sent, and the server kept refusing it. The settings and the refused-token message now say the variable is in use and how to remove it. *Connect* creates nothing while it is set.
+- Windows app: an upload no longer blocks the app. Saving the settings, pausing recording, quitting or updating used to wait for the whole recording upload, hours for a 13 GB file, while the window answered "Replay Studio is not set up yet". The upload now stops after the chunk in flight and resumes from the server's offset at the next start, and the window keeps its server during a restart. Tested on Linux only, not run on Windows.
+- Windows app: when the tray says something failed, the settings page now says what (match log upload, recorder or recording upload) and the error. `DesktopState` carries `failures`, refreshed every 5 s.
+- Connecting a PC again replaces its device token on the server instead of adding a device. `POST /api/v1/auth/devices` takes `replaces`, the previous token.
+- DoW4: tier timings only for Necrons, the faction that has tiers. Space Marines, Orks and Adeptus Mechanicus get their build milestones instead: the first production or research building of each kind, in build order. A Space Marine `production3` built before `production2` no longer reads as tier 3. The match page shows *Tiers* or *Build milestones* (*Étapes de build*), and the MCP summary carries the same `progression`. Orks and Adeptus Mechanicus tiers wait on [#84](https://github.com/LordD9/replay-studio/issues/84).
+
 ## [0.3.1] - 2026-12-17
 
 ### Added
@@ -123,6 +153,7 @@ Original Node version. Windows, Linux (Proton) and macOS.
 
 First version, with a knowledge base frozen on hotfix 1.0.5/1.0.6.
 
-[Unreleased]: https://github.com/LordD9/replay-studio/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/LordD9/replay-studio/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/LordD9/replay-studio/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/LordD9/replay-studio/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/LordD9/replay-studio/compare/e2d461d...v0.3.0
