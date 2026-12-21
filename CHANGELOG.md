@@ -6,6 +6,25 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-21
+
+### Added
+
+- A frame of the match video above each review diagram (#141). A tactical diagram has `at_s`, the match second it depicts: required of the server's own review, which refuses one outside the fight it was shown, 5 s of margin each side, and optional elsewhere. `GET /api/v1/matches/{game}/{id}/frame?t=` returns the full screen at that second as a JPEG, at most 1280 px wide, kept on disk in a bounded cache. The match page shows it above the diagram with its time, and a tap plays the video from there. Without a recording or a frame, the diagram stands alone.
+
+### Changed
+
+- The notes sent with a review follow the match's sides (#140). Measured on the 2v2 of match 6b2580c16b1d865f5e952074 (local Space Marines with a Necron ally against Necrons and Space Marines): the notes go from 421,334 to 300,254 bytes of text, and the dossier of the first pass, notes included, from 430,927 to 309,206 bytes of JSON. Build-order docs keep only their `## Against` sections for the opponents' factions (-90,465 bytes), matchup docs keep only the local faction against each opposing faction, so the Necron mirror of the two allies' side is gone (-19,246), and the patch notes lose the sections of factions not in the match and those of Patch 1, the hotfixes and earlier updates (-11,369). `get_knowledge` with a `match_id` gives the same notes as the review. Without a known local player, or without opponents, nothing is cut.
+
+## [0.5.3] - 2026-12-21
+
+### Changed
+
+- Review polish after review 15 (#139). Times: the dossier now gives every time as `m:ss` next to its seconds (`start` and `end` of a fight and a banking window, `t` of a timeline step, a bank sample, a tier or a milestone, `duration`), and the instructions ask for `m:ss` in prose. A review whose summary, chapter titles and notes, annotation labels or diagram titles, labels and notes write decimal seconds (`816,1875 s`) or seconds above 59 (`100 s`) is refused with the place and the text, and gets the usual one retry. The second pass no longer prints seconds beside a frame's time.
+- Voice: the instructions say a French review uses *tu* throughout and writes game terms in the review's language (*Maître de compagnie*). A French review that says *vous*, *vos* or *votre* is refused and retried the same way.
+- A tactical diagram is drawn on the part of the map it uses: the box of its zones, groups and arrows, a margin, at least 30 % of the map, as a square. A small map beside the legend shows which part that is. Labels, strokes and discs keep their size on screen, so text stays at the 12 px small size on a phone instead of shrinking with the map.
+- Zone labels are placed before group labels, so a group label gives way to a zone's, and no label sits on a group's disc. The three arrow kinds differ at a glance, on the map and in the legend: a move is thin with a small head, a retreat is dashed, an attack is thick with a large head. The French legend says *Toi*, not *Vous*.
+
 ## [0.5.2] - 2026-12-21
 
 ### Changed
