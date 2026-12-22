@@ -6,6 +6,26 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22
+
+### Added
+
+- The coach has sourced notes for Unholy Death Knight in Mythic+ (#160): 102 claims, each tagged with how well it is backed and by which source. The sources are Wowhead and Method's guides by Taeznak, SimulationCraft's Death Knight module, Blizzard's patch notes, Bicepspump's videos and a podcast with Waalpen. A claim whose newest source predates patch 12.1.7 says so (`P12.1`). The notes reach the coach when a player of the match plays Unholy Death Knight.
+- Enabled games (#153). The Windows app's first-run wizard starts with *Your games*, one checkbox per game with at least one required, then asks for the log of each: `Player.log` for Dawn of War IV, the `Logs` folder for World of Warcraft, filled in when it is in its default place. The settings page enables or disables a game on this PC, and a game turned off keeps its matches. Only an enabled game has a log watcher, and enabling one from the settings starts its watcher without restarting the app. The server keeps the games the UI shows in its preferences (`games` in `GET` and `PUT /api/v1/preferences`, `["dow4"]` until set): this PC adds its games to them and never removes one, since another PC may play it. The match list shows its game filter only when the server shows more than one game.
+- The coach can look up what players of a World of Warcraft spec run in Mythic+ (#158). The MCP tool `get_reference_build(spec, keystone_level)` reads the open parses.gg API and returns the most played talent builds (with their import string) and the most worn gear per slot, from the newest season's bracket that holds the key level, or the nearest. Every answer carries its `sample` and `bracket`, and says `thin` under 20 parses so the coach does not call a few players the meta. A spec parses.gg knows nothing about answers `no_data`, not an error. On 22 December 2026 Unholy Death Knight had 234 parses in the band of keys 10 to 19, 52 in the band of 2 to 9 and 1 at 20 and above. Answers are kept 6 hours, within parses.gg's 20 requests a second. Comparing with the player's own loadout waits for the combat log parser.
+
+- Game switcher (#154). With two or more enabled games, the header has a game selector, and the whole app follows it: the match list, its record, and the accent (pink for Dawn of War IV, gold for World of Warcraft). The game is in the address (`?game=wow`), so a reload or a shared link keeps it, and the top bar's links carry it. A match page shows its own game, and the selector leads to the other game's list. With one enabled game nothing changes. A per-game registry (`ui/src/games.ts`) says which panels a game's match page shows. World of Warcraft has the shared ones until its parser lands.
+
+### Changed
+
+- Space Marine build milestones name their building (#167): `bdg_spm_production1` is the Chapel Barracks, `production2` the Armoury and `production3` the Sanctum, whatever order they are built in. The match summary carries `chapel_barracks`, `armoury` and `sanctum` in place of `production1` to `production3`, and the match page shows Chapel Barracks, Armoury and Sanctum (Chapelle-caserne, Arsenal and Sanctum in French, the game's own French names). Other factions keep the raw stem. The knowledge base lists the log ids of these buildings and of the Vanguard and Heavy Armour attachments, so the coach no longer reads the Armoury as a second barracks. The server re-parses stored matches when it starts, so older matches pick up the names with the update.
+- The match list's own game filter is gone: the header's switcher is the one place that picks the game, so there is no "All games" list any more.
+- The Windows app's settings file lists `games`, each with its log, in place of `player_log`. A file from an earlier version loads as Dawn of War IV alone, with its old path.
+
+### Fixed
+
+- On a phone, the match page no longer runs off the screen when the map is named by its scenario id (`HIGHLANDS_PRISMSITE_DOMINATION_3V3`): the header column shrinks to the card and the map name breaks after each `_` (#166).
+
 ## [0.5.5] - 2026-12-21
 
 ### Changed
