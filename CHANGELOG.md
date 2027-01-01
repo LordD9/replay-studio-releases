@@ -4,6 +4,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 This repository starts at 0.x while in beta; 1.0.0 will be the first finished release. It follows the original DoW4 Replay Studio (Node) by its author, listed at the end as "Node 1.0" and "Node 2.0". That code is kept in `legacy/`.
 
+## [0.9.1] - 2027-01-01
+
+### Added
+
+- `sakura`, a light theme: petal porcelain surfaces, plum-raspberry ink and deep jewel accents, with a glass that is actually translucent so the halo shows through. Its headings wear a script type; the body, the tables and the map names keep the sans one.
+- Two fantasy themes. `grimdark` puts charcoal surfaces under bone text with muted heraldic accents, for long analysis sessions. `high-fantasy` is the light one: parchment surfaces, midnight ink and jewel accents.
+- `sakura` draws a few petals in a band under the top bar. They are absent on a phone, when the system asks for less motion or less transparency, and on any page that holds a video player.
+
+### Changed
+
+- The default theme is `neon` again. A server that never chose a theme shows the flat look at the next update; a stored `glass` preference keeps its value and its rendering.
+- The top bar gives way on a phone instead of widening the page. At a 390 px viewport the page measured 527 px and now fits, up to a 110% root text size.
+
+### Fixed
+
+- The contrast test asked `--color-on-accent` to read on the glass stop. That token is the ink that sits on an accent fill, never on glass, and its pair stays asserted against all six accents.
+
 ## [0.9.0] - 2027-01-01
 
 ### Added
@@ -13,9 +30,11 @@ This repository starts at 0.x while in beta; 1.0.0 will be the first finished re
 
 - The `neon` theme wears Quicksand for its display type, carried in the bundle so the desktop app draws it offline. `neon` also draws one neon per screen now: the accent badge keeps its halo and the surfaces went flat.
 - The tier rule per faction is now pinned by a test: only the Necrons upgrade their HQ, so Orks climb Waaagh! levels and Adeptus Mechanicus builds production instead of reaching tiers (#84).
+- Two fantasy themes, opt-in from the settings. `grimdark` puts charcoal surfaces under bone text with muted heraldic accents, for long analysis sessions. `high-fantasy` is the light one: parchment surfaces, midnight ink and jewel accents. Both are tokens and a surface block, with their names in the en and fr catalogs; the stored preference keeps its spelling.
 
 ### Changed
 
+- The top bar gives way on a phone instead of widening the page: at a 390 px viewport the page measured 527 px, and it now fits at every root text size up to 110%.
 - In a WoW review, a teammate's spec notes are now a short group brief (group buffs and externals, the interrupt and the stops with their cooldowns, dispels), at most 900 bytes per spec, instead of the spec's whole utility section. Every spec doc has one, written from the facts it already held. The Blinding Vale test dossier goes from 79,971 to 69,693 bytes against its 80,000 cap.
 
 ### Fixed
