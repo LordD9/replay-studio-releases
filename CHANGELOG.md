@@ -4,7 +4,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 This repository starts at 0.x while in beta; 1.0.0 will be the first finished release. It follows the original DoW4 Replay Studio (Node) by its author, listed at the end as "Node 1.0" and "Node 2.0". That code is kept in `legacy/`.
 
-## [Unreleased]
+## [0.9.0] - 2027-01-01
+
+### Added
+
+- A theme preference for the whole UI, stored by the server. `neon` is today's flat look, and `glass` frosts the panels with the same neon palettes. The contrast tests check every theme with every accent.
+- `glass`, the default: a purple glow behind frosted cards and top bar. The frost only runs from a 56rem window up and when the system allows transparency; below that, and for a player who asks their system for less transparency, the panels are opaque.
+
+- The `neon` theme wears Quicksand for its display type, carried in the bundle so the desktop app draws it offline. `neon` also draws one neon per screen now: the accent badge keeps its halo and the surfaces went flat.
+- The tier rule per faction is now pinned by a test: only the Necrons upgrade their HQ, so Orks climb Waaagh! levels and Adeptus Mechanicus builds production instead of reaching tiers (#84).
+
+### Changed
+
+- In a WoW review, a teammate's spec notes are now a short group brief (group buffs and externals, the interrupt and the stops with their cooldowns, dispels), at most 900 bytes per spec, instead of the spec's whole utility section. Every spec doc has one, written from the facts it already held. The Blinding Vale test dossier goes from 79,971 to 69,693 bytes against its 80,000 cap.
+
+### Fixed
+
+- On a match page, a long map name no longer runs under the team names: it wraps in the middle column instead of widening it.
+
+- In the Windows app, the setup and the settings now say whether the log exists at the path in the field, not at the default install path. A WoW install on another drive no longer shows "No Logs folder found" once its folder is chosen (#233).
 
 ## [0.8.0] - 2026-12-28
 
